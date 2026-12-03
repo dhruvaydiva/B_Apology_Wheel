@@ -97,7 +97,7 @@ const DEFAULTS = [
 
 const BG_TOP=[.028,.035,.105],BG_BOT=[.17,.075,.19],BGC=[.06,.05,.13],CREAM=[1,.95,.88],GOLD=[.86,.69,.40],FLASH=[1,.97,.92];
 const STOPS=[[.42,.52,.98],[.68,.48,.96],[.96,.46,.68],[1,.62,.45],[1,.82,.46]];
-const INTERVAL=9, R0=182, RMAX=362, RING=386;
+const INTERVAL=9, R0=184, RMAX=370, RING=390;
 const clamp=v=>Math.max(0,Math.min(1,v));
 const mix=(a,b,k)=>a.map((p,i)=>p+(b[i]-p)*k);
 const css=c=>"rgb("+c.map(v=>Math.round(clamp(v)*255)).join(",")+")";
@@ -116,7 +116,7 @@ let PH=DEFAULTS.slice(),N,spokes,fs,tick,rot,shown,cur,curT,doneT;
 function init(list){
   PH=list;N=PH.length;
   ctx.setTransform(1,0,0,1,0,0);
-  fs=14;
+  fs=16;
   for(;fs>7;fs--){ctx.font=fs+"px Helvetica, Arial, sans-serif";if(Math.max(...PH.map(p=>ctx.measureText(p).width))<=RMAX-R0)break}
   spokes=PH.map((t,i)=>({t,th:Math.PI/2-2*Math.PI*i/N,color:palette(N>1?i/(N-1):0),born:null}));
   tick=0;rot=0;shown=0;cur=null;curT=0;doneT=null;
