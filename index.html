@@ -2,9 +2,26 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>100 Ways to Say Sorry</title>
-  <link rel="icon" type="image/png" href="heart-broken_98487.png">
+<title>💕💔ـﮩ٨ـﮩ٨ـــﮩ٨ـ💔💕</title>
+  <link rel="icon" type="image/png" href="icon.png">
 <style>
+  /* ===== FOOTER ===== */
+footer {
+    position: fixed;
+    bottom: 15px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    z-index: 20;
+    pointer-events: none;
+}
+
+footer p {
+    font-size: 14px;
+    color: #b9b0d6;
+    margin: 0;
+    letter-spacing: 2px;
+}
 :root{color-scheme:dark;--bg:#07091a;--cream:#fff2e0;--gold:#dbb066;--panel:#14112c;--line:#3b3460;--err:#ff7d8f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--cream);font-family:Helvetica,Arial,sans-serif;overflow:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -26,7 +43,7 @@ button.ghost{background:transparent;color:var(--cream);border:1px solid var(--li
 <button id="cbtn">✎ Customize</button>
 
 <div class="overlay" id="gate"><div class="card" id="gcard">
-<h2>100 Ways to Say Sorry</h2><p>Enter the password to continue</p>
+<h2>💕💔ـﮩ٨ـﮩ٨ـــﮩ٨ـ💔💕</h2><h4>Enter the password to continue</h4>
 <input id="pw" type="password" placeholder="Password" autocomplete="off">
 <div class="err" id="gerr"></div>
 <button id="gbtn" style="margin-top:10px;width:100%">Unlock</button>
@@ -40,7 +57,10 @@ button.ghost{background:transparent;color:var(--cream);border:1px solid var(--li
 <div class="row"><button class="ghost" id="reset">Reset to default</button>
 <span style="display:flex;gap:8px"><button class="ghost" id="close">Cancel</button><button id="apply">Apply</button></span></div>
 </div></div>
-<h5>S Weds D<h5>
+<!-- FOOTER -->
+<footer>
+  <p style="font-size:small;color:#b9b0d6;">S Weds D</p>
+</footer>
 
 <script>
 // ====== SET YOUR PASSWORD HERE ======
@@ -159,7 +179,7 @@ function frame(){
   // centre
   const k=clamp((tick-8)/40);ctx.textAlign="center";
   ctx.fillStyle=css(mix(BGC,GOLD,.85*k));ctx.font="bold 11px Helvetica, Arial, sans-serif";
-  ctx.letterSpacing="3px";ctx.fillText("100 WAYS TO SAY",0,-72);ctx.fillText("SORRY",0,-54);ctx.letterSpacing="0px";
+  ctx.letterSpacing="3px";ctx.fillText("💕💔ـﮩ٨ـﮩ٨ـــﮩ٨ـ💔💕",0,-72);ctx.fillText("SORRY",0,-54);ctx.letterSpacing="1px";
   ctx.strokeStyle=css(mix(BGC,GOLD,.5*k));ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-26,52);ctx.lineTo(26,52);ctx.stroke();
   if(cur!==null){const fe=clamp((tick-curT)/14);
     ctx.font="italic 25px Georgia, serif";ctx.fillStyle=css(mix(BGC,mix(CREAM,spokes[cur].color,.18),fe));
@@ -192,4 +212,5 @@ $("reset").onclick=()=>{$("ta").value=DEFAULTS.join("\n");count()};
 $("apply").onclick=()=>{const l=parse();
   if(!l.length){$("eerr").textContent="Add at least one sentence.";return}
   init(l.slice(0,100));$("edit").style.display="none"};
+
 </script></body></html>
