@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>100 Ways to Say Sorry</title>
+<style>
+:root{color-scheme:dark;--bg:#07091a;--cream:#fff2e0;--gold:#dbb066;--panel:#14112c;--line:#3b3460;--err:#ff7d8f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--cream);font-family:Helvetica,Arial,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(7,9,26,.92);z-index:10;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px;width:min(360px,100%);text-align:center}
+.card h2{margin:0 0 6px;font:italic 24px Georgia,serif;color:var(--cream)}
+.card p{margin:0 0 16px;font-size:13px;color:#b9b0d6}
+input,textarea{width:100%;box-sizing:border-box;background:#0b0920;color:var(--cream);border:1px solid var(--line);border-radius:8px;padding:11px;font-size:15px}
+button{background:var(--gold);color:#1b1230;border:0;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}
+.err{color:var(--err);font-size:13px;min-height:18px;margin:8px 0 0}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#cbtn{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:5;display:none}
+#panel{display:none;flex-direction:column;gap:10px;width:min(560px,100%);max-height:100%}
+#panel textarea{height:52vh;font:14px/1.5 Helvetica,Arial,sans-serif;resize:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+</style></head><body>
+<canvas id="cv"></canvas>
+<button id="cbtn">✎ Customize</button>
+
+<div class="overlay" id="gate"><div class="card" id="gcard">
+<h2>100 Ways to Say Sorry</h2><p>Enter the password to continue</p>
+<input id="pw" type="password" placeholder="Password" autocomplete="off">
+<div class="err" id="gerr"></div>
+<button id="gbtn" style="margin-top:10px;width:100%">Unlock</button>
+</div></div>
+
+<div class="overlay" id="edit" style="display:none"><div class="card" id="panel">
+<h2 style="text-align:left">Customize your sentences</h2>
+<p style="text-align:left;margin:0">One sentence per line, up to 100. Changes apply to this visit; reopening the site restores the original 100.</p>
+<textarea id="ta" spellcheck="false"></textarea>
+<div class="row"><span id="cnt" style="font-size:13px;color:#b9b0d6"></span><span class="err" id="eerr" style="margin:0"></span></div>
+<div class="row"><button class="ghost" id="reset">Reset to default</button>
+<span style="display:flex;gap:8px"><button class="ghost" id="close">Cancel</button><button id="apply">Apply</button></span></div>
+</div></div>
+
+<script>
+// ====== SET YOUR PASSWORD HERE ======
+const PASSWORD = "Dhruvani@1622";
+// ====================================
+
+const DEFAULTS = [
+"I'm so sorry","I was wrong","Please forgive me",
+"I take full responsibility","That was my mistake",
+"I should have listened","I owe you an apology",
+"I didn't mean to hurt you","I'm sorry I let you down","I messed up",
+"I'm truly sorry","I regret my words","I was selfish",
+"I should have been there","I'm sorry for yelling",
+"I'm sorry I wasn't honest","I was not thinking of you",
+"I handled it badly","I'm ashamed of how I acted","You deserved better",
+"I'm sorry I broke my promise","I'm sorry I forgot",
+"I put my pride first","I'm sorry I didn't call","I was unfair to you",
+"I judged too quickly","I'm sorry I dismissed you",
+"I should have trusted you","I'm sorry I interrupted","I wasn't fair",
+"I made it about me","I'm sorry I was distant",
+"I'm sorry I was late again","I ignored what you needed",
+"I let my temper win","I said things I didn't mean",
+"I'm sorry I made you worry","I didn't see your side",
+"I should have asked first","I'm sorry I stayed silent",
+"I took you for granted","I'm sorry I was careless",
+"My words were unkind","I'm sorry for the silence",
+"I was too proud to say it","I'm sorry I wasn't listening",
+"I hurt someone I love","I'm sorry I broke your trust",
+"I should have said it sooner","I'm sorry it took so long",
+"I'm sorry I made excuses","No excuses, just sorry",
+"I want to make it right","Let me make it up to you",
+"I'm here to listen now","I'll do better, I promise",
+"I'll be more patient","I'm learning from this",
+"Tell me how to fix it","I miss you, and I'm sorry",
+"You matter more than winning","I can't lose you over this",
+"I'm sorry for the hurt","I'm sorry for the tears",
+"I wish I could undo it","I'd take it back if I could",
+"I'm sorry for my harsh words","I was scared and lashed out",
+"I let stress speak for me","I'm sorry I wasn't kind",
+"You didn't deserve that","It was never your fault",
+"I'm sorry I blamed you","I'm sorry I compared us",
+"I'm sorry I overreacted","I misunderstood you",
+"I wasn't there for you","I should have shown up",
+"I'm sorry I missed it","I forgot what mattered",
+"I was busy, not present","I took it out on you",
+"I'm sorry for the bad timing","I made you feel small",
+"I'm sorry I wasn't gentle","I'm sorry I held a grudge",
+"I let it go on too long","I should have spoken first",
+"I'm sorry I lied","I'm sorry I hid the truth",
+"You can trust me again","Give me another chance","I'm ready to talk",
+"I'm sorry, and I mean it","I'm sorry from my heart",
+"Forgive me when you can","I'm grateful for you",
+"I love you, and I'm sorry","Can we start over?","I'm sorry. Always."
+];
+
+const BG_TOP=[.028,.035,.105],BG_BOT=[.17,.075,.19],BGC=[.06,.05,.13],CREAM=[1,.95,.88],GOLD=[.86,.69,.40],FLASH=[1,.97,.92];
+const STOPS=[[.42,.52,.98],[.68,.48,.96],[.96,.46,.68],[1,.62,.45],[1,.82,.46]];
+const INTERVAL=9, R0=182, RMAX=342, RING=366;
+const clamp=v=>Math.max(0,Math.min(1,v));
+const mix=(a,b,k)=>a.map((p,i)=>p+(b[i]-p)*k);
+const css=c=>"rgb("+c.map(v=>Math.round(clamp(v)*255)).join(",")+")";
+const palette=k=>{k=clamp(k)*(STOPS.length-1);const i=Math.min(Math.floor(k),STOPS.length-2);return mix(STOPS[i],STOPS[i+1],k-i)};
+
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+let W,H,DPR,S;
+function resize(){DPR=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;S=Math.min(W,H)/800*DPR}
+addEventListener("resize",resize);resize();
+
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const stars=[];
+while(stars.length<160){const x=(rnd()-.5)*1800,y=(rnd()-.5)*1800;if(Math.hypot(x,y)<380)continue;stars.push({x,y,b:.15+rnd()*.35,sz:.8+rnd()*.8,ph:rnd()*6.28})}
+
+let PH=DEFAULTS.slice(),N,spokes,fs,tick,rot,shown,cur,curT,doneT;
+function init(list){
+  PH=list;N=PH.length;
+  ctx.setTransform(1,0,0,1,0,0);
+  fs=12;
+  for(;fs>7;fs--){ctx.font=fs+"px Helvetica, Arial, sans-serif";if(Math.max(...PH.map(p=>ctx.measureText(p).width))<=RMAX-R0)break}
+  spokes=PH.map((t,i)=>({t,th:Math.PI/2-2*Math.PI*i/N,color:palette(N>1?i/(N-1):0),born:null}));
+  tick=0;rot=0;shown=0;cur=null;curT=0;doneT=null;
+}
+
+function wrap(text,maxW){const w=text.split(" "),L=[];let l="";for(const x of w){const t=l?l+" "+x:x;if(ctx.measureText(t).width>maxW&&l){L.push(l);l=x}else l=t}L.push(l);return L}
+
+function frame(){
+  // reveal
+  while(shown<N&&tick>=(shown+1)*INTERVAL){spokes[shown].born=(shown+1)*INTERVAL;cur=shown;curT=tick;shown++;if(shown===N)doneT=tick}
+  if(doneT!==null&&tick-doneT>150&&tick-curT>170){let k;do{k=Math.floor(Math.random()*N)}while(k===cur&&N>1);cur=k;curT=tick}
+
+  // background
+  ctx.setTransform(1,0,0,1,0,0);
+  const g=ctx.createLinearGradient(0,0,0,cv.height);
+  g.addColorStop(0,css(BG_TOP));g.addColorStop(1,css(mix(BG_TOP,BG_BOT,1)));
+  ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(S,0,0,S,cv.width/2,cv.height/2);   // centre of the screen = (0,0)
+  for(const s of stars){ctx.fillStyle=css(mix(BGC,CREAM,s.b*(.7+.35*Math.sin(tick*.04+s.ph))));ctx.beginPath();ctx.arc(s.x,s.y,s.sz,0,6.283);ctx.fill()}
+  ctx.lineWidth=1;
+  [[R0-14,.35],[R0-19,.12],[RING,.18]].forEach(([r,k])=>{ctx.strokeStyle=css(mix(BG_TOP,GOLD,k));ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.stroke()});
+  // progress arc
+  if(shown>0){ctx.strokeStyle=css(GOLD);ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,RING,-Math.PI/2,-Math.PI/2+6.2832*Math.min(.9999,shown/N));ctx.stroke()}
+
+  // spokes
+  const sweep=(tick*.22)%N;
+  ctx.font=fs+"px Helvetica, Arial, sans-serif";ctx.textBaseline="middle";
+  for(let i=0;i<N;i++){const p=spokes[i];if(p.born===null)continue;
+    const u=clamp((tick-p.born)/40),e=1-Math.pow(1-u,3);
+    let glow=0;if(doneT!==null){let d=Math.abs(i-sweep);d=Math.min(d,N-d);glow=Math.exp(-Math.pow(d/3,2))*.65}
+    const pop=u<.6?.9*Math.sin(Math.PI*clamp((u-.1)/.5)):0;
+    ctx.fillStyle=css(mix(mix(BGC,p.color,.82*e),FLASH,Math.max(glow,pop)));
+    const a=((p.th+rot)%6.28319+6.28319)%6.28319, r=R0+(1-e)*18;
+    ctx.save();ctx.rotate(-a);   // float transforms = no jitter
+    if(a>Math.PI/2&&a<1.5*Math.PI){ctx.rotate(Math.PI);ctx.textAlign="right";ctx.fillText(p.t,-r,0)}
+    else{ctx.textAlign="left";ctx.fillText(p.t,r,0)}
+    ctx.restore()}
+
+  // centre
+  const k=clamp((tick-8)/40);ctx.textAlign="center";
+  ctx.fillStyle=css(mix(BGC,GOLD,.85*k));ctx.font="bold 11px Helvetica, Arial, sans-serif";
+  ctx.letterSpacing="3px";ctx.fillText("100 WAYS TO SAY",0,-72);ctx.fillText("SORRY",0,-54);ctx.letterSpacing="0px";
+  ctx.strokeStyle=css(mix(BGC,GOLD,.5*k));ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-26,52);ctx.lineTo(26,52);ctx.stroke();
+  if(cur!==null){const fe=clamp((tick-curT)/14);
+    ctx.font="italic 25px Georgia, serif";ctx.fillStyle=css(mix(BGC,mix(CREAM,spokes[cur].color,.18),fe));
+    const L=wrap(PH[cur],250),lh=30,y0=-2-(L.length-1)*lh/2;L.forEach((l,i)=>ctx.fillText(l,0,y0+i*lh));
+    ctx.font="bold 12px Helvetica, Arial, sans-serif";ctx.fillStyle=css(mix(BGC,GOLD,.75*fe));
+    ctx.fillText("N° "+String(cur+1).padStart(3,"0"),0,76)}
+}
+
+let last=performance.now();
+function loop(now){const dt=Math.min((now-last)/16,3);last=now;
+  tick+=dt;rot-=(.0004+(shown>=N?.0004:0))*dt;   // slower, time-based = smooth
+  frame();requestAnimationFrame(loop)}
+init(DEFAULTS.slice());requestAnimationFrame(loop);
+
+// ---------- password gate ----------
+const $=id=>document.getElementById(id);
+function unlock(){
+  if($("pw").value===PASSWORD){$("gate").style.display="none";$("cbtn").style.display="block";init(DEFAULTS.slice())}
+  else{$("gerr").textContent="Wrong password. Try again.";const c=$("gcard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");$("pw").select()}
+}
+$("gbtn").onclick=unlock;$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});$("pw").focus();
+
+// ---------- customize ----------
+const parse=()=>$("ta").value.split("\n").map(s=>s.trim()).filter(Boolean);
+const count=()=>{$("cnt").textContent=Math.min(parse().length,100)+" / 100 sentences"};
+$("cbtn").onclick=()=>{$("ta").value=PH.join("\n");count();$("eerr").textContent="";$("edit").style.display="flex";$("panel").style.display="flex"};
+$("ta").addEventListener("input",count);
+$("close").onclick=()=>{$("edit").style.display="none"};
+$("reset").onclick=()=>{$("ta").value=DEFAULTS.join("\n");count()};
+$("apply").onclick=()=>{const l=parse();
+  if(!l.length){$("eerr").textContent="Add at least one sentence.";return}
+  init(l.slice(0,100));$("edit").style.display="none"};
+</script></body></html>
